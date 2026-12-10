@@ -1,0 +1,18 @@
+{
+  "commit": "32b68cc438315840fd7ba242c37bad92917ecb1a",
+  "author": "Apratim Rastogi",
+  "license": "MIT",
+  "purpose": "Unmodified upstream search and five adapters; complete-object RRF and metadata comparison using identical fixed responses",
+  "sha256": {
+    "search.ts": "2c97f7c1001d2f4046c171f31d94012ba2664a8a2d2941d1b1c2b2011d438055",
+    "detect.ts": "961836943ef6c18031cd6bb53648360d4b3ac8a657a7387fa415bb80c01e0e6d",
+    "types.ts": "9040911aded8dcc95dce658786c935fdf0694c2bba9a28a53f1a44b970fc4752",
+    "util.ts": "d989e1a662ef08113f49a1a1f5de1cbc41a619f24124495d06ed666c7d4719e5",
+    "LICENSE": "86c829eeeec7d72a115698bf4382ed1bdb4a9bdd5b57193825db63ff63880dc3",
+    "sources/arxiv.ts": "3132b2630320877065194b1c3d7468b91e90aa23da854a77292b13fbc325818c",
+    "sources/crossref.ts": "5b7c1aadc1369816dff1806b3ea91b4096e0959f89354b18c8dda08bd3a23b9a",
+    "sources/inspire.ts": "83c017885b7bcba8b09fe701787555493a199eab1c028eb3a08035c2df71aaea",
+    "sources/openalex.ts": "10a9828650233f261187c31081597d942ddb1ab8386a9dd8d4ec4976a15f30f6",
+    "sources/semanticscholar.ts": "4913c4bac992b367050fcbaf6ca059179ee964febbc62e396215bfea716488ac"
+  }
+}

@@ -1,0 +1,38 @@
+name: Prepare release draft
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag (without v)
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - run: npm run lint
+      - name: Verify tag and prepare files
+        env:
+          VERSION_TAG: ${{ inputs.tag }}
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; import assert from 'node:assert/strict'; assert.equal(JSON.parse(fs.readFileSync('manifest.json')).version, process.env.VERSION_TAG)"
+          npm run prepare:release
+      - name: Create reviewable draft
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION_TAG: ${{ inputs.tag }}
+        run: |
+          gh release create "$VERSION_TAG" --verify-tag --draft --title "$VERSION_TAG" --notes "Review the validation results and checksums before publishing." dist/release-*/main.js dist/release-*/manifest.json dist/release-*/styles.css dist/release-*/LICENSE dist/release-*/LICENSE.paper-finder dist/release-*/THIRD_PARTY_NOTICES.md dist/release-*/SHA256SUMS.txt

@@ -1,0 +1,17 @@
+[
+  {
+    "sha256": "366c7db25369a1d0dcbe5a882e254f36cabf0fb12aebe94f556ea782f7481c1b",
+    "fixture": "test/fixtures/文献自动导入模板.md",
+    "origin": "Generic regression fixture; any original folder names replaced with synthetic examples for distribution"
+  },
+  {
+    "sha256": "3cec975068843161b9529d0518760155a72b149d895b7b2c9aac640d6801e113",
+    "fixture": "test/fixtures/文献阅读模板.md",
+    "origin": "Generic regression fixture; any original folder names replaced with synthetic examples for distribution"
+  },
+  {
+    "sha256": "dbc7b7ff2b2b32bc38b9a39f17b000328674adbfc34089f8a929d6a8e1a6be28",
+    "fixture": "test/fixtures/文献总表.base",
+    "origin": "Generic regression fixture; any original folder names replaced with synthetic examples for distribution"
+  }
+]

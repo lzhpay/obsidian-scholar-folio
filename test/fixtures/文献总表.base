@@ -1,0 +1,159 @@
+filters:
+  and:
+    - file.inFolder("Library/Papers")
+formulas:
+  主研究方向: if(note["主题"].isEmpty(), "未分类", list(note["主题"])[0])
+properties:
+  file.name:
+    displayName: 标题
+views:
+  - type: table
+    name: 全部文献
+    order:
+      - file.name
+      - 状态
+      - 期刊名称
+      - 作者
+      - 年份
+      - IF
+      - 中科院分区
+      - JCR
+      - 核心发现
+      - 研究思考
+      - DOI
+      - 阅读日期
+      - 相关知识
+    sort:
+      - property: 年份
+        direction: DESC
+      - property: file.name
+        direction: ASC
+    columnSize:
+      file.name: 406
+  - type: table
+    name: 待读文献
+    filters:
+      or:
+        - note["状态"] == "待读"
+        - note["状态"].isEmpty()
+    order:
+      - file.name
+      - 状态
+      - 主题
+      - 期刊名称
+      - 作者
+      - 年份
+      - IF
+      - 中科院分区
+      - JCR
+      - 核心发现
+      - 研究思考
+      - DOI
+      - 阅读日期
+      - 相关知识
+      - 指标年份
+    sort:
+      - property: 年份
+        direction: DESC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: 精读中文献
+    filters: note["状态"] == "精读中"
+    order:
+      - file.name
+      - 状态
+      - 主题
+      - 期刊名称
+      - 作者
+      - 年份
+      - IF
+      - 中科院分区
+      - JCR
+      - 核心发现
+      - 研究思考
+      - DOI
+      - 阅读日期
+      - 相关知识
+      - 指标年份
+    sort:
+      - property: 阅读日期
+        direction: DESC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: 已读文献
+    filters: note["状态"] == "已读"
+    order:
+      - file.name
+      - 状态
+      - 主题
+      - 期刊名称
+      - 作者
+      - 年份
+      - IF
+      - 中科院分区
+      - JCR
+      - 核心发现
+      - 研究思考
+      - DOI
+      - 阅读日期
+      - 相关知识
+      - 指标年份
+    sort:
+      - property: 阅读日期
+        direction: DESC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: 按研究方向分组
+    groupBy:
+      property: formula.主研究方向
+      direction: ASC
+    order:
+      - file.name
+      - 状态
+      - 主题
+      - 期刊名称
+      - 作者
+      - 年份
+      - IF
+      - 中科院分区
+      - JCR
+      - 核心发现
+      - 研究思考
+      - DOI
+      - 阅读日期
+      - 相关知识
+      - 指标年份
+    sort:
+      - property: 年份
+        direction: DESC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: 按期刊分组
+    groupBy:
+      property: 期刊名称
+      direction: ASC
+    order:
+      - file.name
+      - 状态
+      - 主题
+      - 期刊名称
+      - 作者
+      - 年份
+      - IF
+      - 中科院分区
+      - JCR
+      - 核心发现
+      - 研究思考
+      - DOI
+      - 阅读日期
+      - 相关知识
+      - 指标年份
+    sort:
+      - property: 年份
+        direction: DESC
+      - property: file.name
+        direction: ASC

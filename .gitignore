@@ -1,0 +1,41 @@
+# vscode
+.vscode
+
+# Intellij
+*.iml
+.idea
+
+# npm
+node_modules
+dist/
+
+# Don't include the compiled main.js file in the repo.
+# They should be uploaded to GitHub releases instead.
+main.js
+
+# Exclude sourcemaps
+*.map
+
+# obsidian
+data.json
+
+# Exclude macOS Finder (System Explorer) View States
+.DS_Store
+
+# Local validation output and machine-specific installation records
+reports/current-*
+reports/metrics-tests.txt
+reports/test-vault-*.json
+reports/release.json
+reports/source-integrity.json
+reports/lint*.json
+reports/*.txt
+reports/*.tap
+
+# Private local files and publication diagnostics
+reports/
+.env
+.env.*
+.obsidian/
+*.bundle
+*.zip

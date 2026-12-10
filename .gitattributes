@@ -1,0 +1,12 @@
+# Preserve upstream bytes so fixture provenance hashes survive Windows checkouts.
+test/fixtures/paper-finder-32b68cc/** -text
+
+# Preserve release metadata, attribution and fixture checksums on every OS.
+manifest.json -text
+styles.css -text
+LICENSE -text
+LICENSE.paper-finder -text
+THIRD_PARTY_NOTICES.md -text
+src/paper-finder/LICENSE -text
+test/fixtures/*.md -text
+test/fixtures/*.base -text

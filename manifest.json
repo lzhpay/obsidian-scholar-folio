@@ -1,0 +1,10 @@
+{
+	"id": "scholar-folio",
+	"name": "Scholar Folio",
+	"version": "1.2.0",
+	"minAppVersion": "1.11.4",
+	"description": "Academic literature management and research knowledge organization for Obsidian.",
+	"author": "Jinchao Huang",
+	"authorUrl": "https://github.com/grozta",
+	"isDesktopOnly": true
+}
