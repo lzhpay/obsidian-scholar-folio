@@ -12,6 +12,14 @@ import { pdfLinkPath, validPdf } from './pdf-validation';
 import { registerCommands, UpdateModal } from './commands';
 import { writeAuxiliary } from './auxiliary-properties';
 import { JournalMetricClient, journalKey, type JournalMetrics, type JournalResult } from './journal-metrics';
+import { AI_DEFAULTS, aiSettings, type AiSettings } from './ai-settings';
+import { type AiCache } from './ai-schema';
+import { AiSummarizer } from './ai-summary';
+import { registerAiCommands, renderAiSettings } from './ai-ui';
+import { disposeAiConfiguration } from './ai-config';
+import { AbstractNotes } from './abstract-notes';
+import { cleanAbstract, invertedAbstract } from './abstract-text';
+import { type AbstractSeed } from './abstract-resolver';
 
 function safeSetIcon(element: HTMLElement, icon: string): void {
 	if (typeof setIcon === 'function') setIcon(element, icon);
@@ -63,6 +71,8 @@ interface EnumColorRule {
 }
 
 interface PaperManagerSettings extends Stage2Settings {
+	ai: AiSettings;
+	aiCache: AiCache;
 	searchSources: Record<SourceId, boolean>;
 	searchAsYouType: boolean;
 	notesFolder: string;
@@ -122,6 +132,8 @@ const DEFAULT_COLUMN_WIDTHS: Record<string, number> = {
 };
 
 const DEFAULT_SETTINGS: PaperManagerSettings = {
+	ai: AI_DEFAULTS,
+	aiCache: {},
 	...STAGE2_DEFAULTS,
 	managedAttachments: {},
 	searchSources: DEFAULT_SOURCES,
@@ -182,6 +194,7 @@ interface PaperMetadata {
 	pdfUrl: string | null;
 	oaUrl: string | null;
 	abstract: string | null;
+	abstractSeed?: AbstractSeed;
 	issn: string | null;
 	impactFactor: number | null;
 	sciQuartile: string | null;
@@ -226,6 +239,8 @@ type RefreshResult = 'updated' | 'skipped' | 'failed';
 
 export default class PaperManagerPlugin extends Plugin {
 	settings!: PaperManagerSettings;
+	ai!: AiSummarizer;
+	abstracts!: AbstractNotes;
 	private lastArxivRequest = 0;
 	private imports = new Map<string, Promise<void>>();
 	private reservedPaths = new Set<string>();
@@ -241,8 +256,11 @@ export default class PaperManagerPlugin extends Plugin {
 
 	async onload() {
 		await this.loadSettings();
+		this.ai = new AiSummarizer(this);
+		this.abstracts = new AbstractNotes(this);
 		this.app.workspace.onLayoutReady(() => { this.validateConfiguredPaths(); });
 		registerCommands(this);
+		registerAiCommands(this);
 		this.addRibbonIcon('search', '检索与导入文献', () => this.openSearch());
 
 		this.registerEvent(
@@ -308,7 +326,7 @@ export default class PaperManagerPlugin extends Plugin {
 		return [...new Set([...noteDois(fm), ...[fm?.[this.settings.propertyMapping.doi]].flatMap(value => typeof value === 'string' ? normalizeDoi(value) ?? [] : [])])];
 	}
 
-	onunload(): void { this.metrics.clear(); }
+	onunload(): void { this.metrics.clear(); this.ai?.dispose(); this.abstracts?.dispose(); disposeAiConfiguration(this); }
 
 	canWriteNote(file: TFile): boolean {
 		return file.extension === 'md' && file.path !== this.settings.templatePath
@@ -473,7 +491,7 @@ export default class PaperManagerPlugin extends Plugin {
 		new PaperSearchModal(this.app, {
 			sources: { ...this.settings.searchSources }, live: this.settings.searchAsYouType,
 			findExisting: (papers, signal) => this.findSearchNotes(papers, signal),
-			importDoi: doi => this.createPaperNote(doi, folder),
+			importDoi: (doi, paper) => this.createPaperNote(doi, folder, paper),
 		}).open();
 	}
 
@@ -603,7 +621,8 @@ export default class PaperManagerPlugin extends Plugin {
 		if (meta.venueShort) fm.venue_short = meta.venueShort;
 		writeAuxiliary(fm, { issn: meta.issn, publisher: meta.publisher, type: meta.type, cited_by: meta.citedByCount, pdf_url: meta.pdfUrl }, creating);
 		// Templates control whether an abstract appears in YAML or only in their custom body.
-		if (!creating || Object.prototype.hasOwnProperty.call(fm, propertyKey(fm, 'abstract', mapping))) writeProperty(fm, 'abstract', meta.abstract, mapping);
+		const existingAbstract = readProperty(fm, 'abstract', mapping);
+		if ((!creating || Object.prototype.hasOwnProperty.call(fm, propertyKey(fm, 'abstract', mapping))) && (creating || existingAbstract == null || typeof existingAbstract === 'string' && !existingAbstract.trim())) writeProperty(fm, 'abstract', meta.abstract, mapping);
 		if (creating) {
 			if (!Object.prototype.hasOwnProperty.call(fm, '类型')) fm['类型'] = '学术文献';
 			const defaults: Partial<Record<Field, unknown>> = { status: '待读', topics: [], findings: null, thoughts: null, read_date: null, related: [], year: null, impact_factor: null, metric_year: null, sci_quartile: null, cas_quartile: null };
@@ -679,7 +698,7 @@ export default class PaperManagerPlugin extends Plugin {
 			const pdfUrl = webUrl(record(data.best_oa_location).pdf_url)
 				?? array(data.locations).map(loc => webUrl(record(loc).pdf_url)).find(Boolean)
 				?? webUrl(primary.pdf_url) ?? null;
-			const abstract = this.rebuildAbstract(record(data.abstract_inverted_index)) || null;
+			const abstract = invertedAbstract(data.abstract_inverted_index) || null;
 			const metrics = includeMetrics ? await this.lookupImportMetrics(journalName) : this.metricMetadata({});
 
 			return {
@@ -691,7 +710,7 @@ export default class PaperManagerPlugin extends Plugin {
 				type: text(data.type) ?? null,
 				citedByCount: integer(data.cited_by_count) ?? null,
 				pdfUrl, oaUrl: webUrl(primary.landing_page_url) ?? `https://doi.org/${cleanDoi}`,
-				abstract, issn: text(source.issn_l) ?? text(array(source.issn)[0]) ?? null,
+				abstract, abstractSeed: { text: abstract, source: 'OpenAlex', url: `https://api.openalex.org/works/doi:${encodeURIComponent(cleanDoi)}`, publisherUrl: webUrl(primary.landing_page_url), attempts: [{ source: 'OpenAlex', status: abstract ? 'ok' : 'no-usable-abstract' }] }, issn: text(source.issn_l) ?? text(array(source.issn)[0]) ?? null,
 				...metrics,
 			};
 		} catch { /* Try an exact Crossref DOI lookup, never a title match. */ }
@@ -703,7 +722,7 @@ export default class PaperManagerPlugin extends Plugin {
 				doi: cleanDoi, arxivId: null, title: candidate.title, authors: candidate.authors,
 				year: candidate.year ?? null, journal, venueShort: this.getVenueShort(journal),
 				publisher: null, type: null, citedByCount: null, pdfUrl: null, oaUrl: null,
-				abstract: null, issn: null, ...(includeMetrics ? await this.lookupImportMetrics(journal) : this.metricMetadata({})),
+				abstract: cleanAbstract(candidate.abstract) || null, abstractSeed: { text: candidate.abstract, source: 'Crossref', url: `https://api.crossref.org/works/${encodeURIComponent(cleanDoi)}`, publisherUrl: candidate.publisherUrl, attempts: [{ source: 'OpenAlex', status: 'metadata-unavailable-or-doi-mismatch' }, { source: 'Crossref', status: cleanAbstract(candidate.abstract) ? 'ok' : 'no-usable-abstract' }] }, issn: null, ...(includeMetrics ? await this.lookupImportMetrics(journal) : this.metricMetadata({})),
 			};
 		} catch { return null; }
 	}
@@ -818,15 +837,6 @@ export default class PaperManagerPlugin extends Plugin {
 		} finally { this.batchMetricsRunning = false; }
 	}
 
-	private rebuildAbstract(invertedIndex: Record<string, unknown>): string {
-		const positions: { word: string; pos: number }[] = [];
-		for (const [word, poses] of Object.entries(invertedIndex)) {
-			for (const pos of array(poses)) if (typeof pos === 'number' && Number.isSafeInteger(pos) && pos >= 0) positions.push({ word, pos });
-		}
-		positions.sort((a, b) => a.pos - b.pos);
-		return positions.map(p => p.word).join(' ');
-	}
-
 	private async fetchArxivMetadata(arxivId: string): Promise<PaperMetadata | null> {
 		const now = Date.now();
 		const elapsed = now - this.lastArxivRequest;
@@ -869,12 +879,12 @@ export default class PaperManagerPlugin extends Plugin {
 		} catch (e) { console.error('arXiv 查询失败', e); return null; }
 	}
 
-	createPaperNote(input: string, targetFolder?: string): Promise<void> {
+	createPaperNote(input: string, targetFolder?: string, preview?: Paper): Promise<void> {
 		const doi = normalizeDoi(input);
 		if (!doi) { new Notice('请输入有效的 DOI 或 DOI 链接。'); return Promise.resolve(); }
 		const pending = this.imports.get(doi);
 		if (pending) return pending;
-		const work = this.importPaper(doi, targetFolder).catch((error: unknown) => {
+		const work = this.importPaper(doi, targetFolder, preview).catch((error: unknown) => {
 			new Notice(error instanceof Error ? error.message : '导入未能完成，请检查目标目录及文件权限。');
 		}).finally(() => this.imports.delete(doi));
 		this.imports.set(doi, work);
@@ -916,7 +926,7 @@ export default class PaperManagerPlugin extends Plugin {
 		return this.app.vault.getAllLoadedFiles().some(file => file.path.toLowerCase() === key);
 	}
 
-	private async importPaper(doi: string, targetFolder?: string) {
+	private async importPaper(doi: string, targetFolder?: string, preview?: Paper) {
 		const existing = await this.findByDoi(doi);
 		if (existing) {
 			new Notice('此 DOI 已有文献笔记，未修改原文件。');
@@ -956,8 +966,9 @@ export default class PaperManagerPlugin extends Plugin {
 			new Notice(`已创建: ${filePath}`);
 			await this.rememberDoi(file, meta.doi);
 			await this.app.workspace.getLeaf().openFile(file);
-			// Start both jobs after creation. An index lag must not suppress metrics.
+			// Independent post-import jobs: failures must never undo the created note.
 			await Promise.allSettled([
+				this.abstracts.refresh(file, { automatic: true, seed: meta.abstract ? meta.abstractSeed ?? { text: meta.abstract, source: 'arXiv' } : preview?.doi === doi && cleanAbstract(preview.abstract) ? { text: preview.abstract, source: '检索候选', attempts: meta.abstractSeed?.attempts } : meta.abstractSeed }),
 				this.refreshJournalMetrics(file, undefined, this.currentMetricSecret(), { initial: fm, fillOnly: true, force: false }),
 				(async () => {
 					if (this.settings.pdfMode === 'never') return;
@@ -1134,6 +1145,8 @@ export default class PaperManagerPlugin extends Plugin {
 		const legacyKey = typeof loaded.easyScholarKey === 'string' ? loaded.easyScholarKey.trim() : '';
 		delete loaded.easyScholarKey;
 		this.settings = Object.assign({}, DEFAULT_SETTINGS, loaded);
+		this.settings.ai = aiSettings(loaded.ai);
+		this.settings.aiCache = { ...record(loaded.aiCache) } as AiCache;
 		this.settings.propertyMapping = { ...CHINESE_MAP, ...record(loaded.propertyMapping) };
 		this.settings.managedAttachments = { ...record(loaded.managedAttachments) } as Record<string, string>;
 		this.settings.sourceDoiMap = { ...record(loaded.sourceDoiMap) } as Record<string, string>;
@@ -1939,12 +1952,15 @@ class ConfirmModal extends Modal {
 
 class PaperManagerSettingTab extends PluginSettingTab {
 	plugin: PaperManagerPlugin;
+	private disposeAiSettings?: () => void;
+	hide(): void { this.disposeAiSettings?.(); this.disposeAiSettings = undefined; }
 	constructor(app: App, plugin: PaperManagerPlugin) {
 		super(app, plugin);
 		this.plugin = plugin;
 	}
 
 	display(): void {
+		this.hide();
 		const { containerEl } = this;
 		containerEl.empty();
 
@@ -1970,6 +1986,7 @@ class PaperManagerSettingTab extends PluginSettingTab {
 				}));
 		}
 		renderStage2Settings(containerEl, this.plugin, () => this.display());
+		this.disposeAiSettings = renderAiSettings(containerEl, this.plugin);
 
 		new Setting(containerEl).setName('论文标识').setHeading();
 

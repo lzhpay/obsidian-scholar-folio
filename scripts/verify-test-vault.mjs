@@ -12,12 +12,12 @@ assert.ok(existsSync(join(vault, '.scholar-folio-test-vault')), 'Disposable vaul
 assert.ok(existsSync(vault));
 const rel = path => relative(vault, path).replaceAll('\\', '/');
 const digest = path => createHash('sha256').update(readFileSync(path)).digest('hex');
-const basePath = 'Library/Papers/Library.base';
-const sourceTemplate = 'Library/Templates/Import.md';
-const originals = [basePath, sourceTemplate, 'Library/Templates/Reading.md'];
+const basePath = '知识库/03文献与资源/文献导引/文献总表.base';
+const sourceTemplate = '知识库/98模板/文献自动导入模板.md';
+const originals = [basePath, sourceTemplate, '知识库/98模板/文献阅读模板.md'];
 const before = Object.fromEntries(originals.map(path => [path, digest(join(vault, path))]));
-const notes = rel(mkdtempSync(join(vault, 'Library/Papers/Offline-')));
-const pdfs = rel(mkdtempSync(join(vault, 'Library/PDFs/Offline-')));
+const notes = rel(mkdtempSync(join(vault, '知识库/03文献与资源/文献导引/文献笔记/Stage2离线验证-')));
+const pdfs = rel(mkdtempSync(join(vault, '知识库/03文献与资源/文献导引/PDF/Stage2离线验证-')));
 const supportRoot = join(vault, '_Stage2验证'); mkdirSync(supportRoot, { recursive: true });
 const support = mkdtempSync(join(supportRoot, 'template-'));
 const template = rel(join(support, '模板.md'));
@@ -59,6 +59,5 @@ const result = { date: '2026-12-09', kind: 'real-filesystem-with-mocked-Obsidian
 	notes: [first.path, second.path], pdfFolder: pdfs, template: movedTemplate,
 	checks: ['Chinese YAML numeric year', 'real PDF bytes persisted', 'PDF move and managed embed update', 'template rename and hot reload', 'historical body retained', 'duplicate DOI no writes', 'source Base and template copies hash unchanged'],
 	requestsMocked: env.calls.length, actualNetworkRequests: 0, desktopAcceptance: '待验收', originals: before };
-mkdirSync('reports', { recursive: true });
 writeFileSync('reports/test-vault-integration.json', JSON.stringify(result, null, 2) + '\n');
 process.stdout.write(JSON.stringify(result, null, 2) + '\n');

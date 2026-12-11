@@ -5,6 +5,8 @@ export interface Candidate {
 	journal?: string;
 	doi?: string;
 	source: 'OpenAlex' | 'Crossref';
+	abstract?: string;
+	publisherUrl?: string;
 }
 
 export type JsonGet = (url: string) => Promise<unknown>;
@@ -72,6 +74,8 @@ export function fromCrossref(value: unknown): Candidate | undefined {
 		journal: text(array(row['container-title'])[0]),
 		doi: normalizeDoi(text(row.DOI) ?? ''),
 		source: 'Crossref',
+		abstract: typeof row.abstract === 'string' ? row.abstract : undefined,
+		publisherUrl: text(record(record(row.resource).primary).URL) ?? text(row.URL),
 	};
 }
 

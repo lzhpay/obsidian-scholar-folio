@@ -34,7 +34,8 @@ test('startup isolates plugin, commands and custom views without writes or exter
 	await env.plugin.onload();
 	assert.equal(base.content, '# Existing base');
 	assert.deepEqual(env.views, ['easy-paper-stage1-tree', 'easy-paper-stage1-table', 'paper-tree-view', 'paper-manager-view']);
-	assert.equal(env.commands.size, 5);
+	assert.equal(env.commands.size, 7);
+	assert.equal(env.commands.get('ai-summarize-batch').checkCallback(true), false);
 	assert.ok(env.commands.has('search-papers') && env.commands.has('download-current-pdf'));
 	assert.deepEqual(env.writes, []);
 	assert.deepEqual(env.calls, []);

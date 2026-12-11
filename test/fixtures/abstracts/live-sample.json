@@ -1,0 +1,166 @@
+{
+  "selectionDate": "2026-12-11",
+  "scope": "Purposeful 2022–2026 PAR, PPP-RTK and ambiguity-integrity sample; five papers per publisher; not a random population sample",
+  "papers": [
+    {
+      "doi": "10.1007/s10291-023-01572-9",
+      "title": "GNSS PPP-RTK: integrity monitoring method considering wrong ambiguity fixing",
+      "publisher": "Springer Science and Business Media LLC",
+      "year": 2023,
+      "abstract": false,
+      "url": "https://link.springer.com/10.1007/s10291-023-01572-9"
+    },
+    {
+      "doi": "10.1007/s10291-025-01827-7",
+      "title": "Characterizing PPP ambiguity resolution residuals for precise orbit and clock corrections integrity monitoring",
+      "publisher": "Springer Science and Business Media LLC",
+      "year": 2025,
+      "abstract": false,
+      "url": "https://link.springer.com/10.1007/s10291-025-01827-7"
+    },
+    {
+      "doi": "10.1007/s10291-022-01279-3",
+      "title": "A sequential ambiguity selection strategy for partial ambiguity resolution during RTK positioning in urban areas",
+      "publisher": "Springer Science and Business Media LLC",
+      "year": 2022,
+      "abstract": false,
+      "url": "https://link.springer.com/10.1007/s10291-022-01279-3"
+    },
+    {
+      "doi": "10.1007/s10291-025-01992-9",
+      "title": "A VIO-aided partial ambiguity resolution for RTK positioning in complex urban environments",
+      "publisher": "Springer Science and Business Media LLC",
+      "year": 2025,
+      "abstract": false,
+      "url": "https://link.springer.com/10.1007/s10291-025-01992-9"
+    },
+    {
+      "doi": "10.1007/s10291-024-01682-y",
+      "title": "Regional ionospheric correction generation for GNSS PPP-RTK: theoretical analyses and a new interpolation method",
+      "publisher": "Springer Science and Business Media LLC",
+      "year": 2024,
+      "abstract": true,
+      "url": "https://link.springer.com/10.1007/s10291-024-01682-y"
+    },
+    {
+      "doi": "10.1109/itoec57671.2023.10291718",
+      "title": "A BDS/GPS Combined RTK Positioning Algorithm based on Partial Ambiguity Fixing",
+      "publisher": "IEEE",
+      "year": 2023,
+      "abstract": false,
+      "url": "https://ieeexplore.ieee.org/document/10291718/"
+    },
+    {
+      "doi": "10.1109/plans53410.2023.10140117",
+      "title": "On the Feasibility of Instantaneous Multi-GNSS Multi-Frequency PPP-RTK",
+      "publisher": "IEEE",
+      "year": 2023,
+      "abstract": false,
+      "url": "https://ieeexplore.ieee.org/document/10140117/"
+    },
+    {
+      "doi": "10.1109/jsen.2025.3604798",
+      "title": "All-Frequency PPP-RTK Tightly Coupled With IMU for GNSS-Adverse Areas",
+      "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+      "year": 2025,
+      "abstract": false,
+      "url": "https://ieeexplore.ieee.org/document/11154922/"
+    },
+    {
+      "doi": "10.1109/tvt.2025.3575584",
+      "title": "Enhanced Vehicle Positioning Through GNSS/INS Integration With INS-Aided Modified Partial Ambiguity Resolution Method",
+      "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+      "year": 2025,
+      "abstract": false,
+      "url": "https://ieeexplore.ieee.org/document/11020983/"
+    },
+    {
+      "doi": "10.1109/taes.2024.3360380",
+      "title": "Factor Graph Optimization-Based GNSS PPP-RTK: An Alternative Platform to Study Urban GNSS Precise Positioning",
+      "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+      "year": 2024,
+      "abstract": false,
+      "url": "https://ieeexplore.ieee.org/document/10416745/"
+    },
+    {
+      "doi": "10.1016/j.asr.2026.01.099",
+      "title": "Investigation of performance improvement in GNSS PPP-RTK ambiguity resolution via Gaussian overbounding for heavy-tailed error modeling",
+      "publisher": "Elsevier BV",
+      "year": 2026,
+      "abstract": false,
+      "url": "https://linkinghub.elsevier.com/retrieve/pii/S0273117726001602"
+    },
+    {
+      "doi": "10.1016/j.asr.2024.09.048",
+      "title": "Accuracy and reliability improved GNSS partial ambiguity resolution assisted by a MEMS inertial measurement unit",
+      "publisher": "Elsevier BV",
+      "year": 2025,
+      "abstract": false,
+      "url": "https://linkinghub.elsevier.com/retrieve/pii/S0273117724009827"
+    },
+    {
+      "doi": "10.1016/j.asr.2025.09.014",
+      "title": "Improving PPP ambiguity resolution with a modified particle swarm optimization method",
+      "publisher": "Elsevier BV",
+      "year": 2025,
+      "abstract": false,
+      "url": "https://linkinghub.elsevier.com/retrieve/pii/S0273117725010075"
+    },
+    {
+      "doi": "10.1016/j.asr.2023.12.033",
+      "title": "A flexible method for BDS-3 multi-frequency phase observable-specific biases estimation and its PPP analysis with different ambiguity resolution strategies",
+      "publisher": "Elsevier BV",
+      "year": 2024,
+      "abstract": false,
+      "url": "https://linkinghub.elsevier.com/retrieve/pii/S0273117723010177"
+    },
+    {
+      "doi": "10.1016/j.asr.2025.07.040",
+      "title": "An improved carrier phase-based RAIM method applied to GNSS RTK positioning integrity for landslide monitoring",
+      "publisher": "Elsevier BV",
+      "year": 2025,
+      "abstract": false,
+      "url": "https://linkinghub.elsevier.com/retrieve/pii/S0273117725007756"
+    },
+    {
+      "doi": "10.3390/atmos13071014",
+      "title": "The Performance of Three-Frequency GPS PPP-RTK with Partial Ambiguity Resolution",
+      "publisher": "MDPI AG",
+      "year": 2022,
+      "abstract": true,
+      "url": "https://www.mdpi.com/2073-4433/13/7/1014"
+    },
+    {
+      "doi": "10.3390/rs16152864",
+      "title": "Application of Atmospheric Augmentation for PPP-RTK with Instantaneous Ambiguity Resolution in Kinematic Vehicle Positioning",
+      "publisher": "MDPI AG",
+      "year": 2024,
+      "abstract": true,
+      "url": "https://www.mdpi.com/2072-4292/16/15/2864"
+    },
+    {
+      "doi": "10.3390/rs15112792",
+      "title": "Sequential Generation of Multi-GNSS Multi-Frequency PPP-RTK Products and Their Performance Using the EUREF Permanent GNSS Network",
+      "publisher": "MDPI AG",
+      "year": 2023,
+      "abstract": true,
+      "url": "https://www.mdpi.com/2072-4292/15/11/2792"
+    },
+    {
+      "doi": "10.3390/s25072200",
+      "title": "Multi-GNSS Large Areas PPP-RTK Performance During Ionosphere Anomaly Periods",
+      "publisher": "MDPI AG",
+      "year": 2025,
+      "abstract": true,
+      "url": "https://www.mdpi.com/1424-8220/25/7/2200"
+    },
+    {
+      "doi": "10.3390/electronics14132712",
+      "title": "Partial Ambiguity Resolution Strategy for Single-Frequency GNSS RTK/INS Tightly Coupled Integration in Urban Environments",
+      "publisher": "MDPI AG",
+      "year": 2025,
+      "abstract": true,
+      "url": "https://www.mdpi.com/2079-9292/14/13/2712"
+    }
+  ]
+}

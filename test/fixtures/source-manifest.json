@@ -1,17 +1,17 @@
 [
   {
     "sha256": "366c7db25369a1d0dcbe5a882e254f36cabf0fb12aebe94f556ea782f7481c1b",
-    "fixture": "test/fixtures/文献自动导入模板.md",
-    "origin": "Generic regression fixture; any original folder names replaced with synthetic examples for distribution"
+    "fixture": "test\\fixtures\\文献自动导入模板.md",
+    "origin": "Existing generic Chinese template/Base fixture, archived before this audit; no production vault access required"
   },
   {
     "sha256": "3cec975068843161b9529d0518760155a72b149d895b7b2c9aac640d6801e113",
-    "fixture": "test/fixtures/文献阅读模板.md",
-    "origin": "Generic regression fixture; any original folder names replaced with synthetic examples for distribution"
+    "fixture": "test\\fixtures\\文献阅读模板.md",
+    "origin": "Existing generic Chinese template/Base fixture, archived before this audit; no production vault access required"
   },
   {
-    "sha256": "dbc7b7ff2b2b32bc38b9a39f17b000328674adbfc34089f8a929d6a8e1a6be28",
-    "fixture": "test/fixtures/文献总表.base",
-    "origin": "Generic regression fixture; any original folder names replaced with synthetic examples for distribution"
+    "sha256": "ad3c98f87a8f7ff39b771a89fdd6b098e735dac13610c72d8734b03f0ec47bf7",
+    "fixture": "test\\fixtures\\文献总表.base",
+    "origin": "Existing generic Chinese template/Base fixture, archived before this audit; no production vault access required"
   }
 ]

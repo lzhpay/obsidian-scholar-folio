@@ -4,6 +4,7 @@ import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import { PDFDocument } from 'pdf-lib';
+import { webcrypto } from 'node:crypto';
 
 const fixture = await PDFDocument.create(); fixture.addPage([200, 200]);
 const fixtureBytes = await fixture.save();
@@ -37,9 +38,9 @@ class El {
 	scrollIntoView() {}
 }
 
-export function harness(route = () => { throw Error('Unexpected network call'); }, { fastTimeout = false, settings = {}, folders = ['论文', '论文/pdfs'], storageRoot, secrets = {} } = {}) {
-	const calls = [], writes = [], saved = [], opened = [], notices = [], modal = [], views = [], commands = new Map(), files = new Map();
-	const events = new Map(), factories = new Map(), tabs = [];
+export function harness(route = () => { throw Error('Unexpected network call'); }, { fastTimeout = false, settings = {}, folders = ['论文', '论文/pdfs'], storageRoot, secrets = {}, pdfPages = [], pdfError = false } = {}) {
+	const calls = [], requests = [], writes = [], saved = [], opened = [], notices = [], modal = [], views = [], commands = new Map(), files = new Map();
+	const events = new Map(), factories = new Map(), tabs = [], suggests = [];
 	if (storageRoot) assert.ok(existsSync(resolve(storageRoot, '.scholar-folio-test-vault')), 'disk integration requires an explicitly marked disposable test vault');
 	const diskPath = path => {
 		const target = resolve(storageRoot, path), rel = relative(resolve(storageRoot), target);
@@ -55,7 +56,7 @@ export function harness(route = () => { throw Error('Unexpected network call'); 
 	for (const path of folders) folder(path);
 	const split = content => {
 		const match = /^---\n([\s\S]*?)\n---\n/.exec(content);
-		return { exists: !!match, frontmatter: match?.[1] ?? '', body: content.slice(match?.[0].length ?? 0) };
+		return { exists: !!match, frontmatter: match?.[1] ?? '', contentStart: match?.[0].length ?? 0, body: content.slice(match?.[0].length ?? 0) };
 	};
 	const readFm = file => parseYaml(split(readContent(file)).frontmatter || '{}') ?? {};
 	const note = (path, fm, body = 'Personal reading notes\n') => {
@@ -112,14 +113,15 @@ export function harness(route = () => { throw Error('Unexpected network call'); 
 		},
 		Setting: class {
 			constructor(parent) { this.settingEl = parent.createDiv(); this.controlEl = this.settingEl.createDiv(); }
-			setName() { return this; }
-			setDesc() { return this; }
+			setName(name) { this.settingEl.name = name; return this; }
+			setDesc(description) { this.settingEl.description = description; return this; }
 			setHeading() { return this; }
 			addText(fn) {
 				const el = this.controlEl.createEl('input');
-				const text = { inputEl: el, setValue: value => { el.value = value; return text; }, setPlaceholder: () => text, onChange: cb => { el.onchange = cb; return text; } };
+				const text = { inputEl: el, setValue: value => { el.value = value; return text; }, setPlaceholder: value => { el.placeholder = value; return text; }, onChange: cb => { el.onchange = cb; return text; } };
 				fn(text); return this;
 			}
+			addTextArea(fn) { return this.addText(fn); }
 			addToggle(fn) {
 				const el = this.controlEl.createEl('input', { attr: { type: 'checkbox' } });
 				const toggle = { setValue: value => { el.checked = value; return toggle; }, setDisabled: () => toggle, onChange: cb => { el.onchange = cb; return toggle; } };
@@ -140,11 +142,18 @@ export function harness(route = () => { throw Error('Unexpected network call'); 
 		},
 		Notice: class { constructor(value) { notices.push(value); } },
 		PluginSettingTab: class { constructor() { this.containerEl = new El(); } },
-		BasesView: class { constructor(controller) { this.data = controller.data ?? { data: [] }; } }, AbstractInputSuggest: class {},
+		BasesView: class { constructor(controller) { this.data = controller.data ?? { data: [] }; } },
+		AbstractInputSuggest: class {
+			constructor(app, input) { this.input = input; suggests.push(this); }
+			setValue(value) { this.input.value = value; }
+			close() { this.closed = true; }
+		},
 		FuzzySuggestModal: class { constructor(app) { this.app = app; } setPlaceholder() {} open() { modal.push(this); } }, TFile, TFolder,
 		normalizePath: path => path.replace(/\/{2,}/g, '/').replace(/\/$/, ''),
-		requestUrl: async ({ url }) => {
-			calls.push(new URL(url)); const r = await route(new URL(url));
+		loadPdfJs: async () => ({ getDocument: () => ({ promise: pdfError ? Promise.reject(Error('Fixture PDF failure')) : Promise.resolve({ numPages: pdfPages.length, getPage: async n => ({ getTextContent: async () => ({ items: [{ str: pdfPages[n - 1] }] }), cleanup() {} }) }), destroy: async () => {} }) }),
+		requestUrl: async (request) => {
+			const { url } = request; requests.push(request);
+			calls.push(new URL(url)); const r = await route(new URL(url), request);
 			return { ...r, text: r.text ?? JSON.stringify(r.json ?? {}) };
 		},
 		SecretComponent: class { constructor(app, container) { this.input = container.createEl('input'); } setValue(value) { this.input.value = value; return this; } onChange(cb) { this.input.onchange = cb; return this; } },
@@ -153,8 +162,8 @@ export function harness(route = () => { throw Error('Unexpected network call'); 
 	const module = { exports: {} };
 	const bundle = readFileSync(new URL('../main.js', import.meta.url), 'utf8');
 	runInNewContext(bundle, { module, exports: module.exports, require: id => { assert.equal(id, 'obsidian'); return api; },
-		URL, URLSearchParams, TextEncoder, AbortController, clearTimeout, setTimeout: fastTimeout ? (fn, ms) => setTimeout(fn, Math.min(ms, 15)) : setTimeout,
-		window: { setTimeout: fastTimeout ? (fn, ms) => setTimeout(fn, Math.min(ms, 15)) : (fn, ms) => ms === 0 ? setImmediate(fn) : setTimeout(fn, ms) },
+		URL, URLSearchParams, TextEncoder, crypto: webcrypto, AbortController, clearTimeout, setTimeout: fastTimeout ? (fn, ms) => setTimeout(fn, Math.min(ms, 15)) : setTimeout,
+		window: { clearTimeout, setTimeout: fastTimeout ? (fn, ms) => setTimeout(fn, Math.min(ms, 15)) : (fn, ms) => ms === 0 ? setImmediate(fn) : setTimeout(fn, ms) },
 		document: {}, Uint8Array, ArrayBuffer, Date, console });
 	const plugin = new module.exports.default();
 	for (const [id, value] of Object.entries(secrets)) app.secretStorage.setSecret(id, value);
@@ -170,5 +179,5 @@ export function harness(route = () => { throw Error('Unexpected network call'); 
 		}
 		await events.get('rename')?.(file, oldPath);
 	};
-	return { plugin, calls, writes, saved, opened, notices, files, commands, views, factories, tabs, modal, note, binary, folder, readFm, events, rename, app, El };
+	return { plugin, calls, requests, writes, saved, opened, notices, files, commands, views, factories, tabs, modal, note, binary, folder, readFm, events, rename, app, El, suggests };
 }

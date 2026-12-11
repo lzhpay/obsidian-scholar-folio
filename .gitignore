@@ -33,7 +33,12 @@ reports/*.txt
 reports/*.tap
 
 # Private local files and publication diagnostics
-reports/
+reports/*
+!reports/ABSTRACT_TEST_REPORT.md
+!reports/AI_TEST_REPORT.md
+!reports/AI_CONFIG_TEST_REPORT.md
+!reports/OFFLINE_TEST_REPORT.md
+!reports/RELEASE_TEST_REPORT.md
 .env
 .env.*
 .obsidian/

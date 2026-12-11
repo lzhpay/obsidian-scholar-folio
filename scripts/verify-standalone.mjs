@@ -9,11 +9,10 @@ const root = resolve(import.meta.dirname, '..');
 const destination = mkdtempSync(join(tmpdir(), 'scholar-folio-standalone-'));
 const files = execFileSync('git', ['ls-files', '-z'], { cwd: root }).toString().split('\0').filter(Boolean);
 for (const path of files) {
- if (path.startsWith('reports/') && path !== 'reports/OFFLINE_TEST_REPORT.md') continue;
+ if (path.startsWith('reports/') && !['reports/OFFLINE_TEST_REPORT.md', 'reports/AI_TEST_REPORT.md', 'reports/AI_CONFIG_TEST_REPORT.md', 'reports/ABSTRACT_TEST_REPORT.md', 'reports/RELEASE_TEST_REPORT.md'].includes(path)) continue;
  const target = join(destination, path); mkdirSync(dirname(target), { recursive: true });
  writeFileSync(target, readFileSync(join(root, path)));
 }
-mkdirSync(join(root, 'reports'), { recursive: true });
 const steps = [];
 for (const args of [['ci'], ['run', 'typecheck'], ['run', 'build'], ['test'], ['run', 'lint']]) {
  // Every command argument is fixed above; avoid shell:true argument concatenation.
@@ -25,6 +24,6 @@ for (const args of [['ci'], ['run', 'typecheck'], ['run', 'build'], ['test'], ['
  console.log(`${steps.at(-1).command}: ${result.status === 0 ? 'passed' : 'FAILED'}`);
  writeFileSync(join(root, 'reports/current-standalone.json'), JSON.stringify({ destination, steps }, null, 2) + '\n');
  assert.equal(result.status, 0, output);
- if (args[0] === 'test') { assert.match(output, /(?:pass|# pass) 94\b/); assert.match(output, /(?:skipped|# skipped) 0\b/); }
+ if (args[0] === 'test') { assert.match(output, /(?:pass|# pass) 170\b/); assert.match(output, /(?:skipped|# skipped) 0\b/); }
 }
 console.log(`Independent npm ci/build/test/lint completed in ${destination}`);

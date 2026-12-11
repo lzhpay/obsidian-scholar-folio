@@ -9,7 +9,7 @@ interface Options {
 	sources: Record<SourceId, boolean>;
 	live: boolean;
 	findExisting: (papers: Paper[], signal: AbortSignal) => Promise<Map<string, TFile>>;
-	importDoi: (doi: string) => Promise<void>;
+	importDoi: (doi: string, paper?: Paper) => Promise<void>;
 }
 
 export class PaperSearchModal extends Modal {
@@ -68,7 +68,7 @@ export class PaperSearchModal extends Modal {
 			this.close();
 			try {
 				if (file) await this.app.workspace.getLeaf().openFile(file);
-				else await this.options.importDoi(doi);
+				else await this.options.importDoi(doi, papers[selected]);
 			} catch { new Notice('无法打开或导入论文。'); }
 		};
 		const run = async () => {

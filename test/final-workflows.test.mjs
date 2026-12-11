@@ -16,9 +16,10 @@ async function env(extra = {}) { const e = harness(extra.route ?? route, { setti
 const note = e => [...e.files.values()].find(f => f.extension === 'md' && f.path.startsWith('论文/'));
 const find = (modal, text) => modal.contentEl.findAll(el => el.text === text)[0];
 
-test('final: exactly five command entries retain canonical IDs and current actions are context checked', async () => {
- const e = await env(); assert.deepEqual([...e.commands.keys()].sort(), ['search-papers', 'refresh-current-note', 'batch-refresh-all', 'download-current-pdf', 'create-library-base'].sort());
- assert.deepEqual([...e.commands.values()].map(c => c.name), ['检索与导入文献', '批量更新文献信息', '创建文献总表', '更新当前文献信息', '管理当前文献 PDF']);
+test('final: five original commands retain canonical IDs, two opt-in AI commands are context checked', async () => {
+ const e = await env(); assert.deepEqual([...e.commands.keys()].sort(), ['search-papers', 'refresh-current-note', 'batch-refresh-all', 'download-current-pdf', 'create-library-base', 'ai-summarize-current', 'ai-summarize-batch'].sort());
+ assert.deepEqual([...e.commands.values()].slice(0, 5).map(c => c.name), ['检索与导入文献', '批量更新文献信息', '创建文献总表', '更新当前文献信息', '管理当前文献 PDF']);
+ assert.equal(e.commands.get('ai-summarize-current').checkCallback(true), false); assert.equal(e.commands.get('ai-summarize-batch').checkCallback(true), false);
  assert.equal(e.commands.get('refresh-current-note').checkCallback(true), false);
  e.app.activeFile = e.note('论文/a.md', { doi: A }); assert.equal(e.commands.get('refresh-current-note').checkCallback(true), true); assert.equal(e.modal.length, 0);
  e.commands.get('refresh-current-note').checkCallback(false); assert.equal(e.modal.at(-1).title, '更新当前文献信息');

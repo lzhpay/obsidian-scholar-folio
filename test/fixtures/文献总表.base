@@ -1,6 +1,6 @@
 filters:
   and:
-    - file.inFolder("Library/Papers")
+    - file.inFolder("知识库/03文献与资源/文献导引/文献笔记")
 formulas:
   主研究方向: if(note["主题"].isEmpty(), "未分类", list(note["主题"])[0])
 properties:

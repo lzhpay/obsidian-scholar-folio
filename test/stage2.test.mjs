@@ -11,9 +11,9 @@ const load = async path => {
 };
 const { CHINESE_MAP, ENGLISH_MAP } = await load('src/properties.ts');
 const A = '10.1234/stage2-a', B = '10.1234/stage2-b';
-const root = 'Library/Papers';
-const pdfRoot = 'Library/PDFs';
-const templatePath = 'Library/Templates/Import.md';
+const root = '知识库/03文献与资源/文献导引/文献笔记';
+const pdfRoot = '知识库/03文献与资源/文献导引/PDF';
+const templatePath = '知识库/98模板/文献自动导入模板.md';
 const existingTemplate = readFileSync(new URL('fixtures/文献自动导入模板.md', import.meta.url), 'utf8');
 const existingBase = readFileSync(new URL('fixtures/文献总表.base', import.meta.url), 'utf8');
 const ok = json => ({ status: 200, json });
@@ -24,13 +24,13 @@ const metadata = (doi = A, title = 'A rigorous paper') => ({ doi, title, publica
 const route = url => url.hostname === 'api.openalex.org' ? ok(metadata(decodeURIComponent(url.pathname.split('/doi:')[1]))) : ok({});
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const imported = e => [...e.files.values()].filter(f => f.extension === 'md' && f.path.startsWith(root + '/'));
-async function env({ settings = {}, route: request = route, template = existingTemplate, folders = [root, pdfRoot, 'Library/Templates'], ...extra } = {}) {
+async function env({ settings = {}, route: request = route, template = existingTemplate, folders = [root, pdfRoot, '知识库/98模板'], ...extra } = {}) {
 	const e = harness(request, { settings: { propertyMapping: CHINESE_MAP, notesFolder: root, pdfFolder: pdfRoot, templatePath, pdfMode: 'never', ...settings }, folders, ...extra });
 	if (template !== null) e.binary(templatePath, template);
 	await e.plugin.onload(); return e;
 }
 
-test('S2-01 generic template fixture imports Chinese fields, numeric year, short-author text and exactly the original body structure', async () => {
+test('S2-01 real vault template imports Chinese fields, numeric year, short-author text and exactly the original body structure', async () => {
 	const e = await env(); await e.plugin.createPaperNote(A);
 	const [file] = imported(e), fm = e.readFm(file);
 	assert.equal(fm.标题, 'A rigorous paper'); assert.equal(fm.作者, 'Example and Author');
@@ -179,21 +179,21 @@ test('S2-18 selecting a nonexistent DOI target never silently recreates that dir
 });
 
 test('S2-19 a template file rename updates the saved path and subsequent imports read the moved template', async () => {
-	const e = await env(); await e.rename(templatePath, 'Templates/新版模板.md');
-	assert.equal(e.plugin.settings.templatePath, 'Templates/新版模板.md'); await e.plugin.createPaperNote(A);
+	const e = await env(); await e.rename(templatePath, '知识库/98模板/新版模板.md');
+	assert.equal(e.plugin.settings.templatePath, '知识库/98模板/新版模板.md'); await e.plugin.createPaperNote(A);
 	assert.equal(imported(e).length, 1);
 });
 
 test('S2-20 ancestor folder rename updates all configured paths and DOI index prefixes without touching similar names', async () => {
-	const e = await env({ folders: ['Library', root, pdfRoot, 'Library/Templates'] });
-	e.plugin.settings.sourceDoiMap = { [`${root}/a.md`]: A, 'Library2/keep.md': B };
+	const e = await env({ folders: ['知识库', root, pdfRoot, '知识库/98模板'] });
+	e.plugin.settings.sourceDoiMap = { [`${root}/a.md`]: A, '知识库2/keep.md': B };
 	const base = e.binary('文献总表.base', existingBase), before = base.content;
-	await e.rename('Library', 'Research');
-	assert.equal(e.plugin.settings.notesFolder, root.replace('Library/', 'Research/'));
-	assert.equal(e.plugin.settings.pdfFolder, pdfRoot.replace('Library/', 'Research/'));
-	assert.equal(e.plugin.settings.templatePath, templatePath.replace('Library/', 'Research/'));
-	assert.equal(e.plugin.settings.sourceDoiMap[root.replace('Library/', 'Research/') + '/a.md'], A);
-	assert.equal(e.plugin.settings.sourceDoiMap['Library2/keep.md'], B);
+	await e.rename('知识库', '资料');
+	assert.equal(e.plugin.settings.notesFolder, root.replace('知识库/', '资料/'));
+	assert.equal(e.plugin.settings.pdfFolder, pdfRoot.replace('知识库/', '资料/'));
+	assert.equal(e.plugin.settings.templatePath, templatePath.replace('知识库/', '资料/'));
+	assert.equal(e.plugin.settings.sourceDoiMap[root.replace('知识库/', '资料/') + '/a.md'], A);
+	assert.equal(e.plugin.settings.sourceDoiMap['知识库2/keep.md'], B);
 	assert.equal(base.content, before); assert.ok(e.notices.some(s => /数据库筛选/.test(s)));
 });
 
@@ -299,8 +299,8 @@ test('S2-32 PDF and note moves update managed links, embeds and indices using ac
 	assert.equal(e.readFm(file).PDF, `[[${pdfRoot}/after.pdf]]`); assert.match(file.content, /after.pdf/); assert.doesNotMatch(file.content, /before.pdf/);
 	await e.rename(file.path, `${root}/renamed.md`);
 	assert.equal(e.plugin.settings.managedAttachments[file.path], `${pdfRoot}/after.pdf`); assert.equal(e.plugin.settings.sourceDoiMap[file.path], A);
-	await e.rename(pdfRoot, 'Library/03文献与资源/文献导引/全文');
-	assert.equal(e.readFm(file).PDF, '[[Library/03文献与资源/文献导引/全文/after.pdf]]');
+	await e.rename(pdfRoot, '知识库/03文献与资源/文献导引/全文');
+	assert.equal(e.readFm(file).PDF, '[[知识库/03文献与资源/文献导引/全文/after.pdf]]');
 });
 
 test('S2-33 moving an attachment does not overwrite a link manually changed in the meantime', async () => {
